@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN" data-color-mode="dark" data-light-theme="light" data-dark-theme="dark">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="color-scheme" content="dark" />
+		<title>raw-gate</title>
+		<link rel="stylesheet" href="/style.css" />
+	</head>
+	<body class="bgColor-default color-fg-default d-flex flex-column" style="min-height:100vh">
+		<header class="Header">
+			<div class="Header-item">
+				<a class="Header-link f4 text-bold" href="#/dashboard"><i data-lucide="git-branch" class="mr-1"></i>raw-gate</a>
+				<span id="status" class="Label is-muted ml-2">未登录</span>
+			</div>
+			<div class="Header-item Header-item--full"></div>
+			<nav class="Header-item d-flex">
+				<a class="Header-link mx-2 d-flex flex-items-center" data-nav href="#/dashboard"><i data-lucide="layers" class="mr-1"></i>后台</a>
+				<a class="Header-link mx-2 d-flex flex-items-center" data-nav href="#/browse"><i data-lucide="folder" class="mr-1"></i>浏览</a>
+			</nav>
+			<div class="Header-item">
+				<button id="logout" class="btn btn-sm btn-invisible" hidden><i data-lucide="log-out" class="mr-1"></i>退出</button>
+			</div>
+		</header>
+		<main id="app" class="container-xl p-4 flex-1" style="width:100%"></main>
+		<footer class="site-footer">
+			<span>raw-gate · 个人自用的 GitHub 资源出口</span>
+			<span>
+				<a href="#/dashboard">后台</a>
+				<span class="mx-1">·</span>
+				<a href="#/browse">浏览</a>
+				<span class="mx-1">·</span>
+				<a href="https://github.com/th-dd/raw-gate" target="_blank" rel="noreferrer">源码</a>
+			</span>
+		</footer>
+		<script type="module" src="/app.js"></script>
+	</body>
+</html>
