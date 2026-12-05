@@ -1,6 +1,6 @@
 # raw-gate
 
-个人自用的 GitHub 资源代理 Worker：raw / release / codeload / GitHub API / Actions artifacts，带一个管理后台和只读代码浏览。单 Worker 部署单元，前端是静态资源，配置存 D1（Token 加密存）。
+个人自用的 GitHub 资源代理 Worker：raw / release / codeload / GitHub API / Actions artifacts，带一个管理后台和只读代码浏览。单 Worker 部署单元，前端是静态资源，配置存在 Worker 自带的 Durable Object（Token 加密）。
 
 ## 用法
 
@@ -25,31 +25,27 @@ git clone https://<user>:<token>@<站点>/https://github.com/<owner>/<repo>.git
 
 ## 部署
 
-主推：在 Cloudflare dash 里连这个仓库自动构建部署。
+不需要建数据库、不用填任何 id —— 配置存在 Worker 自带的 Durable Object 里。
 
 1. Fork 或直接用你自己的仓库，在 CF dash → Workers → 创建 → 连接 Git 仓库
-2. 建一个 D1 数据库和一个 KV 命名空间，绑到 Worker 上，绑定名分别是 `DB`、`KV`
-3. 把 `wrangler.toml` 里的 `database_id`、KV `id` 换成你自己的
-4. 部署后执行一次迁移：`wrangler d1 migrations apply raw-gate --remote`
-5. 设置密钥：`wrangler secret put ADMIN_TOKEN`（至少 16 位随机串）
-6. 打开站点，用这个 token 登录后台
+2. 部署后设置密钥：`wrangler secret put ADMIN_TOKEN`（至少 16 位随机串）
+3. 打开站点，用这个 token 登录后台
 
-备选：GitHub Actions + Secrets，适合要 CI 校验或频繁改代码时。Secrets 需要 `CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`D1_DATABASE_ID`、`KV_NAMESPACE_ID`。
+备选：GitHub Actions + Secrets（`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`），适合要 CI 校验时。
 
 本地开发：
 
 ```bash
 pnpm install
 echo 'ADMIN_TOKEN=dev-token-please-change' > .dev.vars
-pnpm db:migrate      # 本地 D1 迁移
-pnpm dev             # http://127.0.0.1:8787
-pnpm test            # 单测
-pnpm build           # 前端产物到 dist/
+pnpm dev    # http://127.0.0.1:8787
+pnpm test   # 单测
+pnpm build  # 前端产物到 dist/
 ```
 
 ## Token 与轮换
 
-GitHub Token 用 `ADMIN_TOKEN` 经 HKDF-SHA256 派生密钥、AES-GCM 加密后存 D1，后台只显示掩码。
+GitHub Token 用 `ADMIN_TOKEN` 经 HKDF-SHA256 派生密钥、AES-GCM 加密后存 Durable Object，后台只显示掩码。
 
 换 `ADMIN_TOKEN` 时：先在后台调 `POST /api/admin/rotate`（body: `{oldToken,newToken}`）重封密文并把 `key_version` 加一，再 `wrangler secret put ADMIN_TOKEN` 换成新值。不跑这一步，旧密文直接解不开。
 

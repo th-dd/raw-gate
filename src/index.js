@@ -5,6 +5,8 @@ import { handleApi, handleArtifact } from "./gh.js";
 import { jsonResponse } from "./headers.js";
 import { handleProxy } from "./proxy.js";
 
+export { ConfigStore } from "./configstore.js";
+
 const CORS = {
 	"access-control-allow-origin": "*",
 	"access-control-allow-methods": "GET,HEAD,POST,PUT,OPTIONS",
@@ -23,22 +25,22 @@ export default {
 
 		if (pathname === "/api/admin" || pathname.startsWith("/api/admin/")) {
 			if (!requireAdmin(request, env)) return jsonResponse({ error: "需要 Bearer ADMIN_TOKEN" }, 401, CORS);
-			return handleAdmin(request, env, url, ctx);
+			return handleAdmin(request, env, url);
 		}
 
 		if (pathname.startsWith("/api/gh/")) {
-			const config = await getConfig(env, ctx);
+			const config = await getConfig(env);
 			if (!config.browseEnabled) return jsonResponse({ error: "代码浏览已关闭" }, 403, CORS);
-			return handleApi(request, env, url, ctx);
+			return handleApi(request, env, url);
 		}
 
 		if (pathname === "/actions" || pathname.startsWith("/actions/")) {
-			const config = await getConfig(env, ctx);
+			const config = await getConfig(env);
 			if (!config.artifactProxy) return jsonResponse({ error: "Actions 代理已关闭" }, 403, CORS);
 			return handleArtifact(request, env, url);
 		}
 
-		if (/^\/https?:\/{1,2}/i.test(pathname)) return handleProxy(request, env, url, ctx);
+		if (/^\/https?:\/{1,2}/i.test(pathname)) return handleProxy(request, env, url);
 
 		return env.ASSETS.fetch(request);
 	},

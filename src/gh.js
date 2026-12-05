@@ -21,7 +21,7 @@ function ttlFor(pathname) {
 }
 
 /** GitHub API 直通：GET/HEAD + 路径白名单 + 注入 Token */
-export async function handleApi(request, env, url, ctx) {
+export async function handleApi(request, env, url) {
 	if (request.method !== "GET" && request.method !== "HEAD") return jsonResponse({ error: "只支持 GET/HEAD" }, 405);
 	const pathname = url.pathname.slice("/api/gh".length);
 	if (!isAllowedApiPath(pathname)) return jsonResponse({ error: "路径不在白名单：" + pathname }, 403);
@@ -48,7 +48,7 @@ export async function handleApi(request, env, url, ctx) {
 	const rateLimit = upstream.headers.get("x-ratelimit-remaining");
 	if (rateLimit) out.set("x-ratelimit-remaining", rateLimit);
 
-	const config = await getConfig(env, ctx);
+	const config = await getConfig(env);
 	const mappings = config.domainMappings ?? {};
 	const isJson = (upstream.headers.get("content-type") ?? "").includes("json");
 	let body = upstream.body;

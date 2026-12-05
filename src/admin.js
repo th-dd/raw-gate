@@ -1,6 +1,6 @@
 // 管理 API：登录、配置读写、Token 轮换（AGENTS.md §6）
 import { PRESET_HOSTS } from "./allowlist.js";
-import { getConfigForAdmin, getGithubToken, patchConfig, rotateAdminToken, setGithubToken } from "./config.js";
+import { clearGithubToken, getConfigForAdmin, getGithubToken, patchConfig, rotateAdminToken, setGithubToken } from "./config.js";
 import { timingSafeEqual } from "./crypto.js";
 import { jsonResponse } from "./headers.js";
 
@@ -30,11 +30,11 @@ export function requireAdmin(request, env) {
 	return timingSafeEqual(bearer(request), env.ADMIN_TOKEN ?? "");
 }
 
-export async function handleAdmin(request, env, url, ctx) {
+export async function handleAdmin(request, env, url) {
 	const pathname = url.pathname.slice("/api/admin".length);
 
 	if (pathname === "/config") {
-		if (request.method === "GET") return jsonResponse(await getConfigForAdmin(env, ctx));
+		if (request.method === "GET") return jsonResponse(await getConfigForAdmin(env));
 		if (request.method === "PUT") {
 			const body = await readJson(request);
 			if (!body) return jsonResponse({ error: "body 必须是 JSON" }, 400);
@@ -42,7 +42,7 @@ export async function handleAdmin(request, env, url, ctx) {
 			if (typeof body.githubToken === "string" && body.githubToken.trim() && !body.githubToken.includes("•")) {
 				await setGithubToken(env, body.githubToken.trim());
 			}
-			return jsonResponse({ ...result, githubToken: (await getConfigForAdmin(env, ctx)).githubToken });
+			return jsonResponse({ ...result, githubToken: (await getConfigForAdmin(env)).githubToken });
 		}
 		return jsonResponse({ error: "只支持 GET/PUT" }, 405);
 	}
@@ -52,7 +52,7 @@ export async function handleAdmin(request, env, url, ctx) {
 		const body = await readJson(request);
 		const token = body?.githubToken ?? "";
 		if (!token.trim()) {
-			await env.DB.prepare("DELETE FROM secure_config WHERE name = ?").bind("githubToken").run();
+			await clearGithubToken(env);
 			return jsonResponse({ ok: true, tokenSet: false });
 		}
 		await setGithubToken(env, token.trim());

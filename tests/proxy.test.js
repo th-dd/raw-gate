@@ -2,11 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { handleProxy, rewriteLocation } from "../src/proxy.js";
 
 function env(mappings = {}) {
-	return {
-		ADMIN_TOKEN: "x",
-		KV: { get: async () => ({ domainMappings: mappings, artifactProxy: true, browseEnabled: true }) },
-		DB: {},
-	};
+	const config = { domainMappings: mappings, artifactProxy: true, browseEnabled: true };
+	return { ADMIN_TOKEN: "x", CONFIG: { idFromName: () => "primary", get: () => ({ get: async () => config }) } };
 }
 
 function req(path) {

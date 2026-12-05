@@ -20,7 +20,7 @@ export function rewriteLocation(location, mappings) {
 	}
 }
 
-export async function handleProxy(request, env, url, ctx) {
+export async function handleProxy(request, env, url) {
 	const target = targetFromPath(url.pathname, url.search);
 	if (!target) return blocked("路径必须是 /https://... 形式的上游 URL", 400);
 	if (!isAllowedHost(target.host)) return blocked("host 不在白名单：" + target.host);
@@ -28,7 +28,7 @@ export async function handleProxy(request, env, url, ctx) {
 		return blocked("github.com 只放行 git 协议路径；HTML 页面请走 /api/gh/");
 	}
 
-	const config = await getConfig(env, ctx);
+	const config = await getConfig(env);
 	const mappings = config.domainMappings ?? {};
 	const method = request.method;
 	const hasBody = method !== "GET" && method !== "HEAD";

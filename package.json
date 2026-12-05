@@ -8,9 +8,7 @@
     "dev": "wrangler dev",
     "build": "vite build",
     "deploy": "pnpm build && wrangler deploy",
-    "test": "vitest run",
-    "db:migrate": "wrangler d1 migrations apply raw-gate --local",
-    "db:migrate:remote": "wrangler d1 migrations apply raw-gate --remote"
+    "test": "vitest run"
   },
   "devDependencies": {
     "@primer/css": "^22.3.3",
